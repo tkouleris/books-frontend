@@ -5,40 +5,12 @@ import {useNavigate} from "react-router-dom";
 import {useEffect, useState} from "react";
 import {deleteReading, fetchReadings} from "../utils/http.jsx";
 import {ReadingGridSkeleton} from "../components/Skeleton.jsx";
+import Pagination from "../components/Pagination.jsx";
+import {EditIcon, TrashIcon} from "../components/Icons.jsx";
 
 // The API returns ' - ' (or nothing) when a date is not set.
 function hasDate(value) {
     return !!value && value.trim() !== '-' && value.trim() !== '';
-}
-
-// Page numbers to show around the current page, with null as an ellipsis.
-function pageWindow(current, total) {
-    const pages = new Set([1, total, current - 1, current, current + 1]);
-    const sorted = [...pages].filter(p => p >= 1 && p <= total).sort((a, b) => a - b);
-    const result = [];
-    sorted.forEach((p, i) => {
-        if (i > 0 && p - sorted[i - 1] > 1) result.push(null);
-        result.push(p);
-    });
-    return result;
-}
-
-function EditIcon() {
-    return <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 20h9"/>
-        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
-    </svg>;
-}
-
-function TrashIcon() {
-    return <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 6h18"/>
-        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-        <path d="M10 11v6M14 11v6"/>
-    </svg>;
 }
 
 function MyReadings(){
@@ -81,7 +53,6 @@ function MyReadings(){
     }
 
     function goToPage(page) {
-        if (page < 1 || page > totalPages || page === currentPage) return;
         setCurrentPage(page)
         loadReadings(page)
         window.scrollTo({top: 0, behavior: 'smooth'})
@@ -122,17 +93,17 @@ function MyReadings(){
                                 const finished = hasDate(reading.ended);
                                 return (
                                     <div key={reading.id} className="col-xl-3 col-lg-4 col-sm-6 mb-4">
-                                        <article className="reading-card">
-                                            <div className="reading-card-cover">
+                                        <article className="book-tile">
+                                            <div className="book-tile-cover">
                                                 {reading.book.image
                                                     ? <img alt={reading.book.title} src={reading.book.image}/>
-                                                    : <div className="reading-card-placeholder">{reading.book.title?.charAt(0)}</div>}
+                                                    : <div className="book-tile-placeholder">{reading.book.title?.charAt(0)}</div>}
                                                 <span className={"reading-status " + (finished ? "is-finished" : "is-reading")}>
                                                     {finished ? 'Finished' : 'Reading'}
                                                 </span>
                                             </div>
-                                            <div className="reading-card-body">
-                                                <h3 className="reading-card-title" title={reading.book.title}>
+                                            <div className="book-tile-body">
+                                                <h3 className="book-tile-title" title={reading.book.title}>
                                                     {reading.book.title}
                                                 </h3>
                                                 <ul className="reading-dates">
@@ -150,12 +121,12 @@ function MyReadings(){
                                                     </li>
                                                 </ul>
                                             </div>
-                                            <div className="reading-card-actions">
-                                                <button type="button" className="reading-action"
+                                            <div className="book-tile-actions">
+                                                <button type="button" className="book-tile-action"
                                                         onClick={() => goToEditReading(reading.id)}>
                                                     <EditIcon/> Edit
                                                 </button>
-                                                <button type="button" className="reading-action is-danger"
+                                                <button type="button" className="book-tile-action is-danger"
                                                         onClick={() => deleteHandler(reading)}>
                                                     <TrashIcon/> Delete
                                                 </button>
@@ -167,25 +138,8 @@ function MyReadings(){
                         </div>
                     )}
 
-                    {totalPages > 1 && (
-                        <nav className="reading-pagination" aria-label="Readings pages">
-                            <button type="button" className="reading-page"
-                                    disabled={currentPage === 1}
-                                    onClick={() => goToPage(currentPage - 1)}
-                                    aria-label="Previous page">‹</button>
-                            {pageWindow(currentPage, totalPages).map((page, i) => page === null
-                                ? <span key={'gap' + i} className="reading-page-gap">…</span>
-                                : <button type="button" key={page}
-                                          className={"reading-page" + (page === currentPage ? " is-active" : "")}
-                                          aria-current={page === currentPage ? 'page' : undefined}
-                                          onClick={() => goToPage(page)}>{page}</button>
-                            )}
-                            <button type="button" className="reading-page"
-                                    disabled={currentPage === totalPages}
-                                    onClick={() => goToPage(currentPage + 1)}
-                                    aria-label="Next page">›</button>
-                        </nav>
-                    )}
+                    <Pagination currentPage={currentPage} totalPages={totalPages}
+                                onPageChange={goToPage} label="Readings pages"/>
                 </div>
             </section>
         </div>

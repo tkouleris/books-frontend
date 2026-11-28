@@ -658,8 +658,8 @@ body {
   outline: none;
 }
 
-/* Readings page */
-.reading-card {
+/* Book tiles (Books, Readings) */
+.book-tile {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -671,19 +671,19 @@ body {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.reading-card:hover {
+.book-tile:hover {
   transform: translateY(-6px);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
 }
 
-.reading-card-cover {
+.book-tile-cover {
   position: relative;
   height: 280px;
   overflow: hidden;
   background: #eef0f5;
 }
 
-.reading-card-cover img {
+.book-tile-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -691,11 +691,11 @@ body {
   transition: transform 0.5s ease;
 }
 
-.reading-card:hover .reading-card-cover img {
+.book-tile:hover .book-tile-cover img {
   transform: scale(1.06);
 }
 
-.reading-card-placeholder {
+.book-tile-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -729,12 +729,12 @@ body {
   background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
 }
 
-.reading-card-body {
+.book-tile-body {
   flex-grow: 1;
   padding: 1rem 1.1rem 0.5rem;
 }
 
-.reading-card-title {
+.book-tile-title {
   margin: 0 0 0.75rem;
   font-size: 1.1rem;
   font-weight: 700;
@@ -781,12 +781,12 @@ body {
   font-weight: 500;
 }
 
-.reading-card-actions {
+.book-tile-actions {
   display: flex;
   border-top: 1px solid #f1f2f6;
 }
 
-.reading-action {
+.book-tile-action {
   flex: 1;
   display: inline-flex;
   align-items: center;
@@ -801,24 +801,24 @@ body {
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.reading-action + .reading-action {
+.book-tile-action + .book-tile-action {
   border-left: 1px solid #f1f2f6;
 }
 
-.reading-action:hover,
-.reading-action:focus-visible {
+.book-tile-action:hover,
+.book-tile-action:focus-visible {
   color: #5a4fcf;
   background: rgba(102, 126, 234, 0.07);
   outline: none;
 }
 
-.reading-action.is-danger:hover,
-.reading-action.is-danger:focus-visible {
+.book-tile-action.is-danger:hover,
+.book-tile-action.is-danger:focus-visible {
   color: #e74c3c;
   background: rgba(231, 76, 60, 0.08);
 }
 
-.reading-pagination {
+.page-nav {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -827,7 +827,7 @@ body {
   margin: 0.5rem 0 2rem;
 }
 
-.reading-page {
+.page-nav-btn {
   min-width: 38px;
   height: 38px;
   padding: 0 0.6rem;
@@ -839,26 +839,99 @@ body {
   transition: all 0.2s ease;
 }
 
-.reading-page:hover:not(:disabled):not(.is-active),
-.reading-page:focus-visible {
+.page-nav-btn:hover:not(:disabled):not(.is-active),
+.page-nav-btn:focus-visible {
   border-color: #667eea;
   color: #5a4fcf;
   outline: none;
 }
 
-.reading-page.is-active {
+.page-nav-btn.is-active {
   background: var(--secondary-gradient);
   border-color: transparent;
   color: #fff;
   box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
 }
 
-.reading-page:disabled {
+.page-nav-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.reading-page-gap {
+.page-nav-gap {
   color: #9aa3b2;
   padding: 0 0.2rem;
+}
+
+/* Search field inside the page hero (Books) */
+.page-hero-search {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0;
+  padding: 0 1rem;
+  height: 46px;
+  border-radius: 12px;
+  background: #fff;
+  color: #9aa3b2;
+  font-weight: 400;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  cursor: text;
+}
+
+.page-hero-search:focus-within {
+  color: #5a4fcf;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.page-hero-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #2d3436;
+  font-size: 1rem;
+}
+
+.book-tile-heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #9aa3b2;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.book-tile-heart:hover,
+.book-tile-heart:focus-visible {
+  transform: scale(1.1);
+  color: #e74c3c;
+  outline: none;
+}
+
+.book-tile-heart.is-active {
+  color: #e74c3c;
+}
+
+.book-tile-description {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #636e72;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

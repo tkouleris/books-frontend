@@ -4,7 +4,9 @@ import Footer from "../components/Footer.jsx";
 import {useNavigate} from "react-router-dom";
 import {useEffect, useRef, useState} from "react";
 import {addToToReadList, deleteBook, deleteFromToReadList, fetchBooks} from "../utils/http.jsx";
-import {BookGridSkeleton} from "../components/Skeleton.jsx";
+import {BookTileGridSkeleton} from "../components/Skeleton.jsx";
+import Pagination from "../components/Pagination.jsx";
+import {EditIcon, HeartIcon, SearchIcon, TrashIcon} from "../components/Icons.jsx";
 
 function MyBooks() {
     const navigate = useNavigate();
@@ -24,7 +26,7 @@ function MyBooks() {
         if (showSkeleton) setLoading(true)
         return fetchBooks(window.localStorage.token, page, title).then(res => {
             if (requestId !== latestRequest.current) return
-            setBooks(res.data.data.books)
+            setBooks(res.data.data.books || [])
             setCurrentPage(res.data.data.current_page)
             setTotalPages(res.data.data.total_pages)
         }).finally(() => {
@@ -55,9 +57,9 @@ function MyBooks() {
         navigate('/book');
     }
 
-    function deleteHandler(id) {
-        if (confirm('Are you sure you want to delete this book?')) {
-            deleteBook(window.localStorage.token, id).then(res => {
+    function deleteHandler(book) {
+        if (confirm(`Delete "${book.title}" from your library?`)) {
+            deleteBook(window.localStorage.token, book.id).then(res => {
                 if (res.data.success) {
                     loadBooks(currentPage, searchTitle)
                 }
@@ -69,10 +71,10 @@ function MyBooks() {
         navigate('/book/' + bookId);
     }
 
-    function pageHandler(event, page) {
-        event.preventDefault()
+    function goToPage(page) {
         setCurrentPage(page)
         loadBooks(page, searchTitle)
+        window.scrollTo({top: 0, behavior: 'smooth'})
     }
 
     function addToReadListHandler(bookId){
@@ -87,115 +89,108 @@ function MyBooks() {
         })
     }
 
-    function toReadIcon(book){
-        if(book.toread) {
-            return <button className="btn btn-sm btn-link p-0 mr-3"
-                      style={{color: "#ff0000", fontSize: '1.2rem'}}
-                      onClick={() => removeFromReadListHandler(book.id)}
-            >
-                <i className="fas fa-heart"></i>
-            </button>
-        } else {
-            return <button className="btn btn-sm btn-link p-0 mr-3"
-               style={{color: "#ccc", fontSize: '1.2rem'}}
-               onClick={() => addToReadListHandler(book.id)}
-            >
-                <i className="far fa-heart"></i>
-            </button>
-        }
+    function toggleReadList(book) {
+        if (book.toread) removeFromReadListHandler(book.id)
+        else addToReadListHandler(book.id)
     }
 
-    const listItems = [];
-
-    for (let page = 1; page <= totalPages; page++) {
-        if (page === currentPage) {
-            listItems.push(<div onClick={(e) => pageHandler(e, page)} style={{paddingLeft: 5, paddingRight: 5}}><u><b><a
-                href="" key={page}>{page}</a></b></u></div>);
-        } else {
-            listItems.push(<div onClick={(e) => pageHandler(e, page)} style={{paddingLeft: 5, paddingRight: 5}}><a
-                href="" key={page}>{page}</a></div>);
-        }
-    }
+    const isSearching = searchTitle !== ''
 
     return <div className="wrapper">
         <Header/>
         <div className="content-wrapper">
             <div className="content-header">
                 <div className="container-fluid">
-                    <div className="row mb-2">
-                        <div className="col-sm-3">
-
-                            <h1 className="m-0">My Books
-                                <button type="button" style={{marginLeft: 10}} onClick={goToBookForm}
-                                        className="btn btn-success">
-                                    <i className="fas fa-plus-square"></i>
-                                </button>
-                            </h1>
+                    <div className="page-hero">
+                        <div>
+                            <h1 className="page-hero-title">My Books</h1>
+                            <p className="page-hero-subtitle">Your library. Tap the heart to add a book to your read list.</p>
                         </div>
-                        <div className="col-sm-6">
-                            <div className="input-group rounded">
-                                <input type="search" className="form-control rounded"
-                                       value={searchInput}
-                                       onChange={(e) => setSearchInput(e.target.value)}
-                                       onKeyDown={(e) => {
-                                    if (e.key === "Enter")
-                                        applySearch(searchInput);
-                                }} placeholder="Search"
-                                       aria-label="Search" aria-describedby="search-addon"/>
-                                <span className="input-group-text border-0" id="search-addon">
-                                    <i className="fas fa-search"></i>
-                                </span>
-                            </div>
-                        </div>
+                        <button type="button" onClick={goToBookForm} className="page-hero-action">
+                            <span aria-hidden="true">+</span> New book
+                        </button>
+                        <label className="page-hero-search">
+                            <SearchIcon size={18}/>
+                            <input type="search"
+                                   value={searchInput}
+                                   onChange={(e) => setSearchInput(e.target.value)}
+                                   onKeyDown={(e) => {
+                                       if (e.key === "Enter") applySearch(searchInput);
+                                   }}
+                                   placeholder={`Search by title (at least ${MIN_SEARCH_LENGTH} characters)`}
+                                   aria-label="Search books"/>
+                        </label>
                     </div>
-
                 </div>
             </div>
             <section className="content">
                 <div className="container-fluid">
-                    <div className="row">
-
-                        {loading ? <BookGridSkeleton count={8}/> :
-                            books.map((book, index) => {
-                                return (
-                                    <div key={index} className="col-lg-3 col-md-4 col-sm-6 mb-4">
-                                        <div className="card h-100 shadow-sm border-0">
-                                            <div className="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
-                                                <h5 className="card-title font-weight-bold text-truncate mb-0" style={{maxWidth: '80%'}} title={book.title}>{book.title}</h5>
-                                                {toReadIcon(book)}
-                                            </div>
-                                            <div className="card-body py-0 text-center">
-                                                <img alt={book.title} 
-                                                     className="img-fluid rounded shadow-sm"
-                                                     style={{width: '100%', height: '300px', objectFit: 'cover'}}
-                                                     src={book.image}/>
-                                            </div>
-                                            <div className="card-footer bg-transparent border-0 pt-3 d-flex justify-content-between">
-                                                <button className="btn btn-sm btn-outline-primary px-3" onClick={() => goToEditBook(book.id)}>
-                                                    <i className="fas fa-edit mr-1"></i> Edit
-                                                </button>
-                                                <button className="btn btn-sm btn-outline-danger px-3"
-                                                   onClick={() => deleteHandler(book.id)}>
-                                                    <i className="fa fa-trash mr-1" aria-hidden="true"></i> Delete
-                                                </button>
-                                            </div>
+                    {loading ? (
+                        <div className="row"><BookTileGridSkeleton count={8}/></div>
+                    ) : books.length === 0 ? (
+                        isSearching ? (
+                            <div className="page-empty">
+                                <div className="page-empty-icon" aria-hidden="true">🔍</div>
+                                <h3>No books match “{searchTitle}”</h3>
+                                <p>Try a different title.</p>
+                                <button type="button" className="btn btn-primary" onClick={() => setSearchInput('')}>
+                                    Clear search
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="page-empty">
+                                <div className="page-empty-icon" aria-hidden="true">📚</div>
+                                <h3>Your library is empty</h3>
+                                <p>Add your first book to start tracking what you read.</p>
+                                <button type="button" className="btn btn-primary" onClick={goToBookForm}>
+                                    Add a book
+                                </button>
+                            </div>
+                        )
+                    ) : (
+                        <div className="row">
+                            {books.map((book) => (
+                                <div key={book.id} className="col-xl-3 col-lg-4 col-sm-6 mb-4">
+                                    <article className="book-tile">
+                                        <div className="book-tile-cover">
+                                            {book.image
+                                                ? <img alt={book.title} src={book.image}/>
+                                                : <div className="book-tile-placeholder">{book.title?.charAt(0)}</div>}
+                                            <button type="button"
+                                                    className={"book-tile-heart" + (book.toread ? " is-active" : "")}
+                                                    onClick={() => toggleReadList(book)}
+                                                    aria-pressed={!!book.toread}
+                                                    aria-label={book.toread
+                                                        ? `Remove ${book.title} from read list`
+                                                        : `Add ${book.title} to read list`}
+                                                    title={book.toread ? 'On your read list' : 'Add to read list'}>
+                                                <HeartIcon size={20} filled={!!book.toread}/>
+                                            </button>
                                         </div>
-                                    </div>
-                                )
-                            })
+                                        <div className="book-tile-body">
+                                            <h3 className="book-tile-title" title={book.title}>{book.title}</h3>
+                                            {book.description &&
+                                                <p className="book-tile-description">{book.description}</p>}
+                                        </div>
+                                        <div className="book-tile-actions">
+                                            <button type="button" className="book-tile-action"
+                                                    onClick={() => goToEditBook(book.id)}>
+                                                <EditIcon/> Edit
+                                            </button>
+                                            <button type="button" className="book-tile-action is-danger"
+                                                    onClick={() => deleteHandler(book)}>
+                                                <TrashIcon/> Delete
+                                            </button>
+                                        </div>
+                                    </article>
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
-                        }
-
-                    </div>
-                    <div className="row">
-                        <div onClick={(e) => pageHandler(e, 1)} style={{paddingLeft: 5, paddingRight: 5}}><a
-                            href="">Start</a></div>
-                        {listItems}
-                        <div onClick={(e) => pageHandler(e, totalPages)} style={{paddingLeft: 5, paddingRight: 5}}><a
-                            href="">End</a></div>
-                    </div>
+                    <Pagination currentPage={currentPage} totalPages={totalPages}
+                                onPageChange={goToPage} label="Books pages"/>
                 </div>
-
             </section>
         </div>
         <SideNav/>

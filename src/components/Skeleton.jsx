@@ -8,36 +8,6 @@ export function Skeleton({width = '100%', height = '1rem', radius = 6, className
     />;
 }
 
-// Card used on MyBooks / MyReadings grids.
-export function BookCardSkeleton({withDates = false}) {
-    return <div className="col-lg-3 col-md-4 col-sm-6 mb-4">
-        <div className="card h-100 shadow-sm border-0 skeleton-card">
-            <div className="card-header bg-transparent border-0 pt-3">
-                <Skeleton width="70%" height="1.25rem"/>
-            </div>
-            <div className="card-body py-0">
-                <Skeleton height="300px" radius={4}/>
-            </div>
-            <div className="card-footer bg-transparent border-0 pt-3">
-                {withDates && <>
-                    <Skeleton width="60%" height="0.8rem" style={{marginBottom: 8}}/>
-                    <Skeleton width="50%" height="0.8rem" style={{marginBottom: 16}}/>
-                </>}
-                <div className="d-flex justify-content-between">
-                    <Skeleton width="70px" height="31px"/>
-                    <Skeleton width="80px" height="31px"/>
-                </div>
-            </div>
-        </div>
-    </div>;
-}
-
-export function BookGridSkeleton({count = 8, withDates = false}) {
-    return <>
-        {Array.from({length: count}, (_, i) => <BookCardSkeleton key={i} withDates={withDates}/>)}
-    </>;
-}
-
 // Matches the Display component (modern-book-card).
 export function DisplayCardSkeleton() {
     return <div className="modern-book-card skeleton-card">
@@ -96,22 +66,46 @@ export function ListItemSkeleton() {
     </li>;
 }
 
-// Card used on the My Readings grid (matches .reading-card).
+// Card used on the My Readings grid (matches .book-tile).
 export function ReadingCardSkeleton() {
     return <div className="col-xl-3 col-lg-4 col-sm-6 mb-4">
-        <div className="reading-card skeleton-card">
+        <div className="book-tile skeleton-card">
             <Skeleton height="280px" radius={0}/>
-            <div className="reading-card-body">
+            <div className="book-tile-body">
                 <Skeleton width="70%" height="1.2rem" style={{marginBottom: 14}}/>
                 <Skeleton height="0.85rem" style={{marginBottom: 10}}/>
                 <Skeleton height="0.85rem" style={{marginBottom: 6}}/>
             </div>
-            <div className="reading-card-actions" style={{padding: '0.7rem 1.1rem', gap: 16}}>
+            <div className="book-tile-actions" style={{padding: '0.7rem 1.1rem', gap: 16}}>
                 <Skeleton height="1.1rem"/>
                 <Skeleton height="1.1rem"/>
             </div>
         </div>
     </div>;
+}
+
+// Card used on the My Books grid (book tile with a description).
+export function BookTileSkeleton() {
+    return <div className="col-xl-3 col-lg-4 col-sm-6 mb-4">
+        <div className="book-tile skeleton-card">
+            <Skeleton height="280px" radius={0}/>
+            <div className="book-tile-body">
+                <Skeleton width="70%" height="1.2rem" style={{marginBottom: 14}}/>
+                <Skeleton height="0.8rem" style={{marginBottom: 6}}/>
+                <Skeleton width="60%" height="0.8rem" style={{marginBottom: 6}}/>
+            </div>
+            <div className="book-tile-actions" style={{padding: '0.7rem 1.1rem', gap: 16}}>
+                <Skeleton height="1.1rem"/>
+                <Skeleton height="1.1rem"/>
+            </div>
+        </div>
+    </div>;
+}
+
+export function BookTileGridSkeleton({count = 8}) {
+    return <>
+        {Array.from({length: count}, (_, i) => <BookTileSkeleton key={i}/>)}
+    </>;
 }
 
 export function ReadingGridSkeleton({count = 8}) {
