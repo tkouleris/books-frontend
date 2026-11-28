@@ -4,20 +4,27 @@ import Footer from "../components/Footer.jsx";
 import {useNavigate} from "react-router-dom";
 import {useEffect, useState} from "react";
 import {deleteReading, fetchReadings} from "../utils/http.jsx";
+import {BookGridSkeleton} from "../components/Skeleton.jsx";
 
 function MyReadings(){
     const navigate = useNavigate();
     const [readings, setReadings] = useState([])
     const [currentPage, setCurrentPage] = useState(1)
     const [totalPages, setTotalPages] = useState(1)
+    const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        document.title = 'Books - My Readings';
-        fetchReadings(window.localStorage.token, currentPage).then(res =>{
+    function loadReadings(page) {
+        setLoading(true)
+        return fetchReadings(window.localStorage.token, page).then(res => {
             setReadings(res.data.data.readings)
             setCurrentPage(res.data.data.current_page)
             setTotalPages(res.data.data.total_pages)
-        })
+        }).finally(() => setLoading(false))
+    }
+
+    useEffect(() => {
+        document.title = 'Books - My Readings';
+        loadReadings(currentPage)
     }, []);
 
     function deleteHandler(id) {
@@ -25,11 +32,7 @@ function MyReadings(){
             deleteReading(window.localStorage.token, id).then(res => {
 
                 if (res.data.success) {
-                    fetchReadings(window.localStorage.token, currentPage).then(res =>{
-                        setReadings(res.data.data.readings)
-                        setCurrentPage(res.data.data.current_page)
-                        setTotalPages(res.data.data.total_pages)
-                    })
+                    loadReadings(currentPage)
                 }
             })
         }
@@ -47,12 +50,7 @@ function MyReadings(){
 
         event.preventDefault()
         setCurrentPage(page)
-        fetchReadings(window.localStorage.token, page).then(res =>{
-            console.log(res)
-            setReadings(res.data.data.readings)
-            setCurrentPage(res.data.data.current_page)
-            setTotalPages(res.data.data.total_pages)
-        })
+        loadReadings(page)
     }
 
     const listItems = [];
@@ -91,7 +89,7 @@ function MyReadings(){
                 <div className="container-fluid">
                     <div className="row">
 
-                        {
+                        {loading ? <BookGridSkeleton count={8} withDates={true}/> :
                             readings.map((reading, index) => {
                                 let ended = 'currently reading'
                                 if (reading.ended !== ' - ') {

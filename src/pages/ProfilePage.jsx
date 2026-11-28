@@ -4,6 +4,7 @@ import Footer from "../components/Footer.jsx";
 import {useEffect, useState} from "react";
 import {fetchProfile, storeProfile} from "../utils/http.jsx";
 import {logout} from "../utils/helpers.jsx";
+import {FormSkeleton, Skeleton} from "../components/Skeleton.jsx";
 import {useNavigate} from "react-router-dom";
 
 function ProfilePage() {
@@ -16,6 +17,7 @@ function ProfilePage() {
     const [avatar, setAvatar] = useState(null)
     const [userId, setUserId] = useState(null)
     const [avatarChanged, setAvatarChanged] = useState(false)
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         document.title = 'Books - Profile';
@@ -26,7 +28,7 @@ function ProfilePage() {
             setUsername(res.data.data.username)
             setAvatar(res.data.data.avatar)
             setUserId(res.data.data.id)
-        })
+        }).finally(() => setLoading(false))
     }, []);
 
     let avatar_image = <p>Image Not Found</p>
@@ -90,9 +92,12 @@ function ProfilePage() {
 
                             <div className="card card-primary">
                                 <div className="card-header">
-                                    <h3 className="card-title">{username}</h3>
+                                    {loading
+                                        ? <Skeleton width="140px" height="1.2rem" style={{backgroundColor: 'rgba(255,255,255,0.35)'}}/>
+                                        : <h3 className="card-title">{username}</h3>}
                                 </div>
 
+                                {loading ? <FormSkeleton fields={3} withImage={true}/> :
                                 <form>
                                     <div className="card-body">
                                         <div className="form-group">
@@ -136,7 +141,7 @@ function ProfilePage() {
                                         <button type="submit" onClick={handleSubmit} className="btn btn-primary">Save
                                         </button>
                                     </div>
-                                </form>
+                                </form>}
                             </div>
 
 

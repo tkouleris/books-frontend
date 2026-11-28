@@ -8,6 +8,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import {useNavigate, useParams} from "react-router-dom";
 import SearchableDropdown from "../components/SearchableDropdown.jsx";
+import {FormSkeleton} from "../components/Skeleton.jsx";
 
 function ReadingsForm(){
     let { id } = useParams();
@@ -20,6 +21,7 @@ function ReadingsForm(){
     const [readId, setReadId] = useState(null)
     const [books, setBooks] = useState([])
     const [bookTitle, setBookTitle] = useState('')
+    const [loading, setLoading] = useState(true)
 
     const zeroPad = (num, places) => String(num).padStart(places, '0')
 
@@ -33,7 +35,7 @@ function ReadingsForm(){
 
             if( id !== undefined){
                 setReadId(id)
-                fetchReading(window.localStorage.token, id).then(res =>{
+                return fetchReading(window.localStorage.token, id).then(res =>{
                     if(!res.data.success){
                         navigate('/404')
                     }
@@ -45,7 +47,7 @@ function ReadingsForm(){
                 })
             }
 
-        })
+        }).finally(() => setLoading(false))
         setStarted(transformDate(new Date()))
     }, []);
 
@@ -109,6 +111,7 @@ function ReadingsForm(){
                                     <h3 className="card-title"></h3>
                                 </div>
 
+                                {loading ? <FormSkeleton fields={3}/> :
                                 <form>
                                     <div className="card-body">
                                         <div className="form-group">
@@ -168,7 +171,7 @@ function ReadingsForm(){
                                         </button>
                                         <button type="button" onClick={handleSubmit} className="btn btn-primary">Save</button>
                                     </div>
-                                </form>
+                                </form>}
                             </div>
 
 

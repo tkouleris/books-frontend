@@ -15,6 +15,7 @@ import Header from "../components/Header.jsx";
 import SideNav from "../components/SideNav.jsx";
 import Footer from "../components/Footer.jsx";
 import {deleteFromToReadList, fetchToReadList, reorderToReadList} from "../utils/http.jsx";
+import {ListItemSkeleton} from "../components/Skeleton.jsx";
 
 
 function SortableItem({item, setList}) {
@@ -87,13 +88,14 @@ export default function DragDropList() {
         keyboardSensor,
         pointerSensor
     )
-    const [items, setItems] = useState([{id: 1, book: {}}]);
+    const [items, setItems] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         document.title = 'Books - Reading List';
         fetchToReadList(window.localStorage.token).then(response => {
             setItems(response.data.data)
-        })
+        }).finally(() => setLoading(false))
     }, []);
 
     const handleDragEnd = (event) => {
@@ -123,7 +125,11 @@ export default function DragDropList() {
                 <div className="container-fluid">
                     <div className="row">
                         <div className="col-12">
-                            <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} sensors={sensors}>
+                            {loading ? (
+                                <ol className="bg-gray-100 p-4 rounded-lg">
+                                    {Array.from({length: 4}, (_, i) => <ListItemSkeleton key={i}/>)}
+                                </ol>
+                            ) : <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} sensors={sensors}>
                                 <SortableContext items={items} strategy={verticalListSortingStrategy}>
                                     <ol className="bg-gray-100 p-4 rounded-lg">
                                         {items.map((item) => (
@@ -131,7 +137,7 @@ export default function DragDropList() {
                                         ))}
                                     </ol>
                                 </SortableContext>
-                            </DndContext>
+                            </DndContext>}
                         </div>
 
 

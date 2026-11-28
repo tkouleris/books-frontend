@@ -4,6 +4,7 @@ import Footer from "../components/Footer.jsx";
 import {useNavigate} from "react-router-dom";
 import {useEffect, useState} from "react";
 import {addToToReadList, deleteBook, deleteFromToReadList, fetchBooks} from "../utils/http.jsx";
+import {BookGridSkeleton} from "../components/Skeleton.jsx";
 
 function MyBooks() {
     const navigate = useNavigate();
@@ -12,14 +13,20 @@ function MyBooks() {
     const [currentPage, setCurrentPage] = useState(1)
     const [totalPages, setTotalPages] = useState(1)
     const [searchTitle, setSearchTitle] = useState()
+    const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        document.title = 'Books';
-        fetchBooks(window.localStorage.token, 1).then(res => {
+    function loadBooks(page, title, showSkeleton = true) {
+        if (showSkeleton) setLoading(true)
+        return fetchBooks(window.localStorage.token, page, title).then(res => {
             setBooks(res.data.data.books)
             setCurrentPage(res.data.data.current_page)
             setTotalPages(res.data.data.total_pages)
-        })
+        }).finally(() => setLoading(false))
+    }
+
+    useEffect(() => {
+        document.title = 'Books';
+        loadBooks(1)
     }, []);
 
 
@@ -31,9 +38,7 @@ function MyBooks() {
         if (confirm('Are you sure you want to delete this book?')) {
             deleteBook(window.localStorage.token, id).then(res => {
                 if (res.data.success) {
-                    fetchBooks(window.localStorage.token).then(res => {
-                        setBooks(res.data.data)
-                    })
+                    loadBooks(currentPage, searchTitle)
                 }
             })
         }
@@ -46,38 +51,22 @@ function MyBooks() {
     function pageHandler(event, page) {
         event.preventDefault()
         setCurrentPage(page)
-        fetchBooks(window.localStorage.token, page).then(res => {
-            setBooks(res.data.data.books)
-            setCurrentPage(res.data.data.current_page)
-            setTotalPages(res.data.data.total_pages)
-        })
+        loadBooks(page, searchTitle)
     }
 
     function handleSearch(){
-        fetchBooks(window.localStorage.token, 1, searchTitle).then(res => {
-            setBooks(res.data.data.books)
-            setCurrentPage(res.data.data.current_page)
-            setTotalPages(res.data.data.total_pages)
-        })
+        loadBooks(1, searchTitle)
     }
 
     function addToReadListHandler(bookId){
         addToToReadList(window.localStorage.token, bookId).then(() => {
-            fetchBooks(window.localStorage.token, currentPage).then(res => {
-                setBooks(res.data.data.books)
-                setCurrentPage(res.data.data.current_page)
-                setTotalPages(res.data.data.total_pages)
-            })
+            loadBooks(currentPage, searchTitle, false)
         })
     }
 
     function removeFromReadListHandler(bookId){
         deleteFromToReadList(window.localStorage.token, bookId).then(() => {
-            fetchBooks(window.localStorage.token, currentPage).then(res => {
-                setBooks(res.data.data.books)
-                setCurrentPage(res.data.data.current_page)
-                setTotalPages(res.data.data.total_pages)
-            })
+            loadBooks(currentPage, searchTitle, false)
         })
     }
 
@@ -148,7 +137,7 @@ function MyBooks() {
                 <div className="container-fluid">
                     <div className="row">
 
-                        {
+                        {loading ? <BookGridSkeleton count={8}/> :
                             books.map((book, index) => {
                                 return (
                                     <div key={index} className="col-lg-3 col-md-4 col-sm-6 mb-4">

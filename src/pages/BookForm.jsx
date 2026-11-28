@@ -4,11 +4,13 @@ import Footer from "../components/Footer.jsx";
 import {useEffect, useState} from "react";
 import {deleteReading, fetchBook, storeBook} from "../utils/http.jsx";
 import {useNavigate, useParams} from "react-router-dom";
+import {FormSkeleton} from "../components/Skeleton.jsx";
 
 function BookForm() {
     const navigate = useNavigate();
 
     let { id } = useParams();
+    const [loading, setLoading] = useState(id !== undefined)
 
     useEffect(() => {
         if(id !== undefined){
@@ -23,7 +25,7 @@ function BookForm() {
                 setImageUrl(res.data.data.book.image)
                 setBookReadings(res.data.data.readings)
                 document.title = 'Books - ' + res.data.data.book.title;
-            })
+            }).finally(() => setLoading(false))
         }
     }, []);
 
@@ -141,6 +143,7 @@ function BookForm() {
                                     <h3 className="card-title"></h3>
                                 </div>
 
+                                {loading ? <FormSkeleton fields={2} withImage={true}/> :
                                 <form>
                                     <div className="card-body">
                                         <div className="form-group">
@@ -179,7 +182,7 @@ function BookForm() {
                                                 onClick={handleStoreBook}>Save
                                         </button>
                                     </div>
-                                </form>
+                                </form>}
                             </div>
                         </div>
                     </div>

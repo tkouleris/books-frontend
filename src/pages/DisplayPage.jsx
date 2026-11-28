@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import {useParams} from "react-router-dom";
 import {display_page} from "../utils/http.jsx";
 import Display from "../components/Display.jsx";
+import {DisplayGridSkeleton, Skeleton} from "../components/Skeleton.jsx";
 
 function DisplayPage() {
     let {username} = useParams();
@@ -9,16 +10,17 @@ function DisplayPage() {
     const [latest_readings, setLatestReadings] = useState([])
     const [to_read, setToRead] = useState([])
     const [user, setUser] = useState({})
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         document.title = 'Display - ' + username;
+        setLoading(true)
         display_page(username).then(res => {
-            console.log(res.data.data.to_read)
             setCurrentReadings(res.data.data.current_readings)
             setLatestReadings(res.data.data.latest_readings)
             setToRead(res.data.data.to_read || [])
             setUser(res.data.data.user)
-        });
+        }).finally(() => setLoading(false));
     }, [username]);
 
     return (
@@ -40,16 +42,28 @@ function DisplayPage() {
                 <div className="row justify-content-center">
                     <div className="col-md-8 text-center">
                         <div className="profile-avatar-container">
-                            <img 
-                                src={user.avatar || 'https://via.placeholder.com/160'} 
-                                className="profile-avatar" 
-                                alt={username} 
-                            />
+                            {loading
+                                ? <Skeleton width="160px" height="160px" radius="50%"
+                                            className="profile-avatar" style={{margin: '0 auto'}}/>
+                                : <img
+                                    src={user.avatar || 'https://via.placeholder.com/160'}
+                                    className="profile-avatar"
+                                    alt={username}
+                                />}
                         </div>
                         <h2 className="h3 font-weight-bold mb-1">{username}</h2>
-                        <p className="text-muted mb-5">{user.email}</p>
+                        {loading
+                            ? <Skeleton width="200px" height="1rem" style={{margin: '0 auto 3rem'}}/>
+                            : <p className="text-muted mb-5">{user.email}</p>}
                     </div>
                 </div>
+
+                {loading && (
+                    <div className="mb-5">
+                        <h2 className="display-section-title">Currently Reading</h2>
+                        <DisplayGridSkeleton count={3}/>
+                    </div>
+                )}
 
                 {current_readings.length > 0 && (
                     <div className="mb-5">
@@ -86,6 +100,7 @@ function DisplayPage() {
                             </div>
                         ))}
                     </div>
+                    {loading && <DisplayGridSkeleton count={3}/>}
                 </div>
 
             </div>
