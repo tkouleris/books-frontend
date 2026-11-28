@@ -6,6 +6,9 @@ import {deleteReading, fetchBook, storeBook} from "../utils/http.jsx";
 import {useNavigate, useParams} from "react-router-dom";
 import {FormSkeleton} from "../components/Skeleton.jsx";
 
+// Longest description currently stored is 942 chars; the backend limit is unknown, so cap at 1000.
+const DESCRIPTION_MAX_LENGTH = 1000;
+
 function BookForm() {
     const navigate = useNavigate();
 
@@ -76,6 +79,14 @@ function BookForm() {
                 }
             })
         }
+    }
+
+    const descriptionLength = (description ?? '').length
+    let descriptionCounterClass = 'text-muted'
+    if (descriptionLength >= DESCRIPTION_MAX_LENGTH) {
+        descriptionCounterClass = 'text-danger'
+    } else if (descriptionLength >= DESCRIPTION_MAX_LENGTH * 0.9) {
+        descriptionCounterClass = 'text-warning'
     }
 
     let book_image = <p>Image Not Found</p>
@@ -155,9 +166,14 @@ function BookForm() {
                                         <div className="form-group">
                                             <label htmlFor="exampleFormControlTextarea1">Description</label>
                                             <textarea className="form-control" value={description}
-                                                      onChange={(e) => setDescription(e.target.value)}
+                                                      onChange={(e) => setDescription(e.target.value.slice(0, DESCRIPTION_MAX_LENGTH))}
+                                                      maxLength={DESCRIPTION_MAX_LENGTH}
                                                       id="exampleFormControlTextarea1"
                                                       rows="3"></textarea>
+                                            <small className={"d-block text-right " + descriptionCounterClass}
+                                                   aria-live="polite">
+                                                {descriptionLength} / {DESCRIPTION_MAX_LENGTH}
+                                            </small>
                                         </div>
                                         <div className="form-group">
                                             <label htmlFor="exampleInputFile">Book Cover</label>
