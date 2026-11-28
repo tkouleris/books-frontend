@@ -1,16 +1,23 @@
+/* eslint-disable react/prop-types */
 import {useEffect, useState} from "react";
+import {useNavigate} from "react-router-dom";
 import {
     DndContext,
     closestCenter,
     useSensor,
     PointerSensor,
-    MouseSensor,
     TouchSensor,
-    KeyboardSensor, useSensors
+    KeyboardSensor,
+    useSensors
 } from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import {
+    SortableContext,
+    verticalListSortingStrategy,
+    arrayMove,
+    useSortable,
+    sortableKeyboardCoordinates
+} from "@dnd-kit/sortable";
+import {CSS} from "@dnd-kit/utilities";
 import Header from "../components/Header.jsx";
 import SideNav from "../components/SideNav.jsx";
 import Footer from "../components/Footer.jsx";
@@ -18,95 +25,113 @@ import {deleteFromToReadList, fetchToReadList, reorderToReadList} from "../utils
 import {ListItemSkeleton} from "../components/Skeleton.jsx";
 
 
-function SortableItem({item, setList}) {
+function GripIcon() {
+    return <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <circle cx="9" cy="6" r="1.6"/>
+        <circle cx="15" cy="6" r="1.6"/>
+        <circle cx="9" cy="12" r="1.6"/>
+        <circle cx="15" cy="12" r="1.6"/>
+        <circle cx="9" cy="18" r="1.6"/>
+        <circle cx="15" cy="18" r="1.6"/>
+    </svg>;
+}
 
+function TrashIcon() {
+    return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 6h18"/>
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        <path d="M10 11v6M14 11v6"/>
+    </svg>;
+}
 
-    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: item.id });
+function SortableItem({item, position, onRemove}) {
+    const {
+        attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging
+    } = useSortable({id: item.id});
 
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
-        padding: "10px",
-        marginBottom: "8px",
-        background: "white",
-        borderRadius: "5px",
-        boxShadow: "0px 2px 5px rgba(0,0,0,0.2)",
-        cursor: "grab",
     };
 
-    function removeFromListHandler(id){
-        alert(id)
-        deleteFromToReadList(window.localStorage.token, id).then((response)=>{
-            setList(response.data.data)
-        })
-    }
-
     return (
-        <li ref={setNodeRef} style={style} {...attributes} {...listeners}>
-            <table style={{width:"100%"}}>
-                <tbody>
-                    <tr>
-                        <td rowSpan="2" style={{width:100}}>
-                            <img style={{height: 150, width: 100}} src={item.book.image}/>
-                        </td>
-                        <td >
-                            <h2>{item.book.title}</h2>
-                        </td>
-                    </tr>
-                    <tr style={{borderBottom: "3px solid rgb(212, 212, 212)"}}>
-                        <td>{item.book.description}</td>
-                    </tr>
-                    <tr>
-                        <td rowSpan="2">
-                            <button type="button"
-                                    // onClick={()=>removeFromListHandler(item.id)}
-                                    onClick={() => removeFromListHandler(item.book.id)}
-                                    className="btn btn-danger">
-                                <i className="far fa-trash-alt"></i>
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <li ref={setNodeRef} style={style}
+            className={"toread-item" + (isDragging ? " is-dragging" : "")}>
+            <button type="button"
+                    ref={setActivatorNodeRef}
+                    className="toread-handle"
+                    aria-label={`Reorder ${item.book.title}`}
+                    title="Drag to reorder"
+                    {...attributes} {...listeners}>
+                <GripIcon/>
+            </button>
+
+            <span className={"toread-rank" + (position === 1 ? " is-next" : "")}>{position}</span>
+
+            <div className="toread-cover">
+                {item.book.image
+                    ? <img src={item.book.image} alt={item.book.title}/>
+                    : <div className="toread-cover-placeholder">{item.book.title?.charAt(0)}</div>}
+            </div>
+
+            <div className="toread-body">
+                {position === 1 && <span className="toread-next-badge">Up next</span>}
+                <h3 className="toread-title" title={item.book.title}>{item.book.title}</h3>
+                {item.book.description &&
+                    <p className="toread-description">{item.book.description}</p>}
+            </div>
+
+            <button type="button"
+                    className="toread-remove"
+                    onClick={() => onRemove(item)}
+                    aria-label={`Remove ${item.book.title} from reading list`}
+                    title="Remove from list">
+                <TrashIcon/>
+            </button>
         </li>
     );
-};
+}
 
 export default function DragDropList() {
-    const pointerSensor = useSensor(PointerSensor, {
-        activationConstraint: {
-            distance: 0.01
-        }
-    })
-    const mouseSensor = useSensor(MouseSensor)
-    const touchSensor = useSensor(TouchSensor)
-    const keyboardSensor = useSensor(KeyboardSensor)
-
+    const navigate = useNavigate();
     const sensors = useSensors(
-        mouseSensor,
-        touchSensor,
-        keyboardSensor,
-        pointerSensor
-    )
+        useSensor(PointerSensor, {activationConstraint: {distance: 4}}),
+        useSensor(TouchSensor, {activationConstraint: {delay: 150, tolerance: 5}}),
+        useSensor(KeyboardSensor, {coordinateGetter: sortableKeyboardCoordinates})
+    );
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         document.title = 'Books - Reading List';
         fetchToReadList(window.localStorage.token).then(response => {
-            setItems(response.data.data)
+            setItems(response.data.data || [])
         }).finally(() => setLoading(false))
     }, []);
 
     const handleDragEnd = (event) => {
-        const { active, over } = event;
-        if (active.id !== over.id) {
-            reorderToReadList(window.localStorage.token, active.id, over.id).then( result =>{
-                setItems(result.data)
-            })
-        }
+        const {active, over} = event;
+        if (!over || active.id === over.id) return;
+
+        // Optimistic update so the card doesn't jump back while the request is in flight.
+        setItems(prev => {
+            const from = prev.findIndex(i => i.id === active.id);
+            const to = prev.findIndex(i => i.id === over.id);
+            return arrayMove(prev, from, to);
+        });
+        reorderToReadList(window.localStorage.token, active.id, over.id).then(result => {
+            if (Array.isArray(result.data)) setItems(result.data)
+        })
     };
 
+    const handleRemove = (item) => {
+        if (!window.confirm(`Remove "${item.book.title}" from your reading list?`)) return;
+        deleteFromToReadList(window.localStorage.token, item.book.id).then((response) => {
+            setItems(response.data.data || [])
+        })
+    };
 
     return <div className="wrapper">
         <Header/>
@@ -114,44 +139,52 @@ export default function DragDropList() {
         <div className="content-wrapper">
             <div className="content-header">
                 <div className="container-fluid">
-                    <div className="row mb-2">
-                        <div className="col-sm-6">
-                            <h1 className="m-0">Read List</h1>
+                    <div className="toread-hero">
+                        <div>
+                            <h1 className="toread-hero-title">Read List</h1>
+                            <p className="toread-hero-subtitle">
+                                Drag books to set the order you want to read them in.
+                            </p>
                         </div>
+                        {!loading && items.length > 0 && <div className="toread-hero-count">
+                            <span className="toread-hero-count-number">{items.length}</span>
+                            <span className="toread-hero-count-label">{items.length === 1 ? 'book' : 'books'} queued</span>
+                        </div>}
                     </div>
                 </div>
             </div>
             <section className="content">
                 <div className="container-fluid">
-                    <div className="row">
-                        <div className="col-12">
-                            {loading ? (
-                                <ol className="bg-gray-100 p-4 rounded-lg">
-                                    {Array.from({length: 4}, (_, i) => <ListItemSkeleton key={i}/>)}
-                                </ol>
-                            ) : <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} sensors={sensors}>
-                                <SortableContext items={items} strategy={verticalListSortingStrategy}>
-                                    <ol className="bg-gray-100 p-4 rounded-lg">
-                                        {items.map((item) => (
-                                            <SortableItem key={item.id} item={item} setList={setItems}/>
-                                        ))}
-                                    </ol>
-                                </SortableContext>
-                            </DndContext>}
+                    {loading ? (
+                        <ol className="toread-list">
+                            {Array.from({length: 4}, (_, i) => <ListItemSkeleton key={i}/>)}
+                        </ol>
+                    ) : items.length === 0 ? (
+                        <div className="toread-empty">
+                            <div className="toread-empty-icon" aria-hidden="true">📚</div>
+                            <h3>Your reading list is empty</h3>
+                            <p>Add books from your library to plan what to read next.</p>
+                            <button type="button" className="btn btn-primary" onClick={() => navigate('/books')}>
+                                Browse my books
+                            </button>
                         </div>
-
-
-                    </div>
-
+                    ) : (
+                        <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} sensors={sensors}>
+                            <SortableContext items={items} strategy={verticalListSortingStrategy}>
+                                <ol className="toread-list">
+                                    {items.map((item, index) => (
+                                        <SortableItem key={item.id} item={item} position={index + 1}
+                                                      onRemove={handleRemove}/>
+                                    ))}
+                                </ol>
+                            </SortableContext>
+                        </DndContext>
+                    )}
                 </div>
-
             </section>
         </div>
-
 
         <SideNav/>
         <Footer/>
     </div>;
-
-};
-
+}

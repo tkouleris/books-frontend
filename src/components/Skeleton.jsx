@@ -81,24 +81,17 @@ export function FormSkeleton({fields = 3, withImage = false}) {
     </div>;
 }
 
-// Row in the "Read List" page.
+// Row in the "Read List" page (matches .toread-item).
 export function ListItemSkeleton() {
-    return <li className="skeleton-list-item" style={{
-        padding: 10,
-        marginBottom: 8,
-        background: 'white',
-        borderRadius: 5,
-        boxShadow: '0px 2px 5px rgba(0,0,0,0.2)',
-        listStyle: 'none',
-    }}>
-        <div className="d-flex">
-            <Skeleton width="100px" height="150px" radius={4} style={{flexShrink: 0}}/>
-            <div className="flex-grow-1" style={{paddingLeft: 16}}>
-                <Skeleton width="50%" height="1.8rem" style={{marginBottom: 14}}/>
-                <Skeleton height="0.9rem" style={{marginBottom: 6}}/>
-                <Skeleton height="0.9rem" style={{marginBottom: 6}}/>
-                <Skeleton width="70%" height="0.9rem"/>
-            </div>
+    return <li className="toread-item skeleton-card">
+        <span style={{width: 32, flexShrink: 0}}/>
+        <Skeleton width="34px" height="34px" radius="50%" style={{flexShrink: 0}}/>
+        <Skeleton width="80px" height="120px" radius={6} style={{flexShrink: 0}}/>
+        <div className="toread-body">
+            <Skeleton width="50%" height="1.3rem" style={{marginBottom: 12}}/>
+            <Skeleton height="0.85rem" style={{marginBottom: 6}}/>
+            <Skeleton height="0.85rem" style={{marginBottom: 6}}/>
+            <Skeleton width="70%" height="0.85rem"/>
         </div>
     </li>;
 }
