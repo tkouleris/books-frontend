@@ -1,4 +1,5 @@
 import {useNavigate} from "react-router-dom";
+import {BookmarkHeartIcon, BrandBookIcon, DashboardIcon, LibraryIcon, ReadingIcon} from "./SideNavIcons.jsx";
 
 function SideNav() {
     const navigate = useNavigate();
@@ -26,7 +27,7 @@ function SideNav() {
     return <div>
         <aside className="main-sidebar sidebar-dark-primary elevation-4">
             <div className="brand-link" style={{textAlign: "center"}}>
-                <i className="fas fa-book-open "></i> <span className="brand-text font-weight-light"> Books</span>
+                <BrandBookIcon/> <span className="brand-text font-weight-light"> Books</span>
             </div>
 
 
@@ -53,7 +54,7 @@ function SideNav() {
                         data-accordion="false">
                         <li className="nav-item">
                             <a href="" className="nav-link" onClick={goToDashboard}>
-                                <i className="nav-icon fas fa-columns"></i>
+                                <DashboardIcon/>
                                 <p>
                                     My Dashboard
                                 </p>
@@ -61,7 +62,7 @@ function SideNav() {
                         </li>
                         <li className="nav-item">
                             <a href="" className="nav-link" onClick={goToMyBooks}>
-                                <i className="nav-icon fas fa-book"></i>
+                                <LibraryIcon/>
                                 <p>
                                     My Books
                                 </p>
@@ -69,7 +70,7 @@ function SideNav() {
                         </li>
                         <li className="nav-item">
                             <a href="" className="nav-link" onClick={goToReadingList}>
-                                <i className="nav-icon fas fa-heart"></i>
+                                <BookmarkHeartIcon/>
                                 <p>
                                     Reading List
                                 </p>
@@ -77,7 +78,7 @@ function SideNav() {
                         </li>
                         <li className="nav-item">
                             <a href="" className="nav-link" onClick={goToMyReadings}>
-                                <i className="nav-icon fas fa-book-reader"></i>
+                                <ReadingIcon/>
                                 <p>
                                     My Readings
                                 </p>
