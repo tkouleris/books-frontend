@@ -2,7 +2,7 @@ import Header from "../components/Header.jsx";
 import SideNav from "../components/SideNav.jsx";
 import Footer from "../components/Footer.jsx";
 import {useNavigate} from "react-router-dom";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {addToToReadList, deleteBook, deleteFromToReadList, fetchBooks} from "../utils/http.jsx";
 import {BookGridSkeleton} from "../components/Skeleton.jsx";
 
@@ -12,17 +12,38 @@ function MyBooks() {
     const [books, setBooks] = useState([])
     const [currentPage, setCurrentPage] = useState(1)
     const [totalPages, setTotalPages] = useState(1)
-    const [searchTitle, setSearchTitle] = useState()
+    const [searchInput, setSearchInput] = useState('')
+    const [searchTitle, setSearchTitle] = useState('')
     const [loading, setLoading] = useState(true)
+    const latestRequest = useRef(0)
+
+    const MIN_SEARCH_LENGTH = 3
 
     function loadBooks(page, title, showSkeleton = true) {
+        const requestId = ++latestRequest.current
         if (showSkeleton) setLoading(true)
         return fetchBooks(window.localStorage.token, page, title).then(res => {
+            if (requestId !== latestRequest.current) return
             setBooks(res.data.data.books)
             setCurrentPage(res.data.data.current_page)
             setTotalPages(res.data.data.total_pages)
-        }).finally(() => setLoading(false))
+        }).finally(() => {
+            if (requestId === latestRequest.current) setLoading(false)
+        })
     }
+
+    function applySearch(input) {
+        const trimmed = input.trim()
+        const term = trimmed.length >= MIN_SEARCH_LENGTH ? trimmed : ''
+        if (term === searchTitle) return
+        setSearchTitle(term)
+        loadBooks(1, term)
+    }
+
+    useEffect(() => {
+        const timer = setTimeout(() => applySearch(searchInput), 300)
+        return () => clearTimeout(timer)
+    }, [searchInput]);
 
     useEffect(() => {
         document.title = 'Books';
@@ -52,10 +73,6 @@ function MyBooks() {
         event.preventDefault()
         setCurrentPage(page)
         loadBooks(page, searchTitle)
-    }
-
-    function handleSearch(){
-        loadBooks(1, searchTitle)
     }
 
     function addToReadListHandler(bookId){
@@ -118,10 +135,11 @@ function MyBooks() {
                         <div className="col-sm-6">
                             <div className="input-group rounded">
                                 <input type="search" className="form-control rounded"
-                                       onChange={(e) => setSearchTitle(e.target.value)}
+                                       value={searchInput}
+                                       onChange={(e) => setSearchInput(e.target.value)}
                                        onKeyDown={(e) => {
                                     if (e.key === "Enter")
-                                        handleSearch();
+                                        applySearch(searchInput);
                                 }} placeholder="Search"
                                        aria-label="Search" aria-describedby="search-addon"/>
                                 <span className="input-group-text border-0" id="search-addon">
