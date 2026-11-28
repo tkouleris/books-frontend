@@ -139,16 +139,16 @@ export default function DragDropList() {
         <div className="content-wrapper">
             <div className="content-header">
                 <div className="container-fluid">
-                    <div className="toread-hero">
+                    <div className="page-hero">
                         <div>
-                            <h1 className="toread-hero-title">Read List</h1>
-                            <p className="toread-hero-subtitle">
+                            <h1 className="page-hero-title">Read List</h1>
+                            <p className="page-hero-subtitle">
                                 Drag books to set the order you want to read them in.
                             </p>
                         </div>
-                        {!loading && items.length > 0 && <div className="toread-hero-count">
-                            <span className="toread-hero-count-number">{items.length}</span>
-                            <span className="toread-hero-count-label">{items.length === 1 ? 'book' : 'books'} queued</span>
+                        {!loading && items.length > 0 && <div className="page-hero-count">
+                            <span className="page-hero-count-number">{items.length}</span>
+                            <span className="page-hero-count-label">{items.length === 1 ? 'book' : 'books'} queued</span>
                         </div>}
                     </div>
                 </div>
@@ -160,8 +160,8 @@ export default function DragDropList() {
                             {Array.from({length: 4}, (_, i) => <ListItemSkeleton key={i}/>)}
                         </ol>
                     ) : items.length === 0 ? (
-                        <div className="toread-empty">
-                            <div className="toread-empty-icon" aria-hidden="true">📚</div>
+                        <div className="page-empty">
+                            <div className="page-empty-icon" aria-hidden="true">📚</div>
                             <h3>Your reading list is empty</h3>
                             <p>Add books from your library to plan what to read next.</p>
                             <button type="button" className="btn btn-primary" onClick={() => navigate('/books')}>

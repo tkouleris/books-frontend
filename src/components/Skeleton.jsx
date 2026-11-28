@@ -95,3 +95,27 @@ export function ListItemSkeleton() {
         </div>
     </li>;
 }
+
+// Card used on the My Readings grid (matches .reading-card).
+export function ReadingCardSkeleton() {
+    return <div className="col-xl-3 col-lg-4 col-sm-6 mb-4">
+        <div className="reading-card skeleton-card">
+            <Skeleton height="280px" radius={0}/>
+            <div className="reading-card-body">
+                <Skeleton width="70%" height="1.2rem" style={{marginBottom: 14}}/>
+                <Skeleton height="0.85rem" style={{marginBottom: 10}}/>
+                <Skeleton height="0.85rem" style={{marginBottom: 6}}/>
+            </div>
+            <div className="reading-card-actions" style={{padding: '0.7rem 1.1rem', gap: 16}}>
+                <Skeleton height="1.1rem"/>
+                <Skeleton height="1.1rem"/>
+            </div>
+        </div>
+    </div>;
+}
+
+export function ReadingGridSkeleton({count = 8}) {
+    return <>
+        {Array.from({length: count}, (_, i) => <ReadingCardSkeleton key={i}/>)}
+    </>;
+}
